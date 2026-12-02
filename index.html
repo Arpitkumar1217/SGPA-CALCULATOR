@@ -1,0 +1,1804 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b0d10" />
+  <title>SGPA Predictor</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b0d10;
+      --surface: #12151a;
+      --surface-elevated: #181c23;
+      --surface-tint: #0f1f1d;
+      --text: #e6e8ec;
+      --text-muted: #939aa2;
+      --border: #21262e;
+      --border-strong: #2f3642;
+      --accent: #27736a;
+      --accent-hover: #206058;
+      --accent-text: #59bdb1;
+      --accent-tint: #10211f;
+      --error: #e27d7a;
+      --error-tint: #231416;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      overflow-x: hidden;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 20px 16px 72px;
+    }
+
+    .page-start {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding-top: 24px;
+      padding-bottom: 40px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Screen 1: Start card */
+    .start-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 28px 22px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+    }
+
+    .start-title {
+      margin: 0 0 6px;
+      font-size: 1.5rem;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--text);
+    }
+
+    .start-sub {
+      margin: 0 0 24px;
+      font-size: 0.96rem;
+      color: var(--text-muted);
+    }
+
+    .form-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 0.92rem;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select {
+      font-family: inherit;
+      font-size: 16px;
+      color: var(--text);
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 10px 12px;
+      min-height: 44px;
+      width: 100%;
+      transition: border-color 150ms ease;
+    }
+
+    input[type="text"]:focus,
+    input[type="number"]:focus,
+    select:focus {
+      outline: 2px solid var(--accent-text);
+      outline-offset: 1px;
+      border-color: var(--accent-text);
+    }
+
+    button:focus-visible {
+      outline: 2px solid var(--accent-text);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 550;
+      color: #ffffff;
+      background: var(--accent);
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      padding: 12px 18px;
+      min-height: 46px;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 4px;
+      transition: background-color 150ms ease, border-color 150ms ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .quiet-msg {
+      margin: 14px 0 0;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+
+    .quiet-msg.is-error {
+      color: var(--error);
+    }
+
+    /* Screen 2: Marks page */
+    .top-bar {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 12px;
+    }
+
+    .greeting {
+      margin: 0;
+      font-size: 1.12rem;
+      font-weight: 550;
+      color: var(--text);
+    }
+
+    .text-link {
+      font-family: inherit;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      background: none;
+      border: none;
+      padding: 6px 4px;
+      min-height: 36px;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      flex-shrink: 0;
+      transition: color 150ms ease;
+    }
+
+    .text-link:hover {
+      color: var(--text);
+    }
+
+    .instructions-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      color: var(--text-muted);
+    }
+
+    .instructions-box strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    /* Sticky SGPA panel at top: Displayed SGPA on top, Target SGPA below */
+    .target-sticky {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--bg);
+      padding: 6px 0 12px;
+    }
+
+    .target-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .sgpa-displayed-box {
+      background: var(--surface-tint);
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sgpa-displayed-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .sgpa-displayed-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .sgpa-displayed-label {
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--text);
+      margin: 0;
+    }
+
+    .sgpa-displayed-sub {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      margin: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sgpa-displayed-value {
+      font-size: 1.7rem;
+      font-weight: 700;
+      color: var(--accent-text);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+      flex-shrink: 0;
+    }
+
+    .target-body {
+      padding: 10px 14px 12px;
+    }
+
+    .target-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 4px;
+    }
+
+    .target-title {
+      font-size: 0.92rem;
+      font-weight: 550;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    .slider-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .slider-wrap {
+      position: relative;
+      flex: 1;
+      height: 38px;
+      display: flex;
+      align-items: center;
+    }
+
+    .slider-track {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 8px;
+      background: var(--border-strong);
+      border-radius: 4px;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .slider-fill {
+      height: 100%;
+      width: 60%;
+      background: var(--accent-text);
+    }
+
+    .target-range {
+      -webkit-appearance: none;
+      appearance: none;
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 38px;
+      margin: 0;
+      background: transparent;
+      cursor: pointer;
+      touch-action: pan-y;
+    }
+
+    .target-range:focus {
+      outline: none;
+    }
+
+    .target-range:focus-visible::-webkit-slider-thumb {
+      outline: 2px solid var(--accent-text);
+      outline-offset: 2px;
+    }
+
+    .target-range:focus-visible::-moz-range-thumb {
+      outline: 2px solid var(--accent-text);
+      outline-offset: 2px;
+    }
+
+    .target-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--accent-text);
+      border: 3px solid var(--surface);
+      cursor: grab;
+      transition: transform 150ms ease;
+    }
+
+    .target-range::-webkit-slider-thumb:active {
+      cursor: grabbing;
+      transform: scale(1.06);
+    }
+
+    .target-range::-moz-range-thumb {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--accent-text);
+      border: 3px solid var(--surface);
+      cursor: grab;
+      transition: transform 150ms ease;
+    }
+
+    .target-value-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .target-display {
+      font-size: 1.45rem;
+      font-weight: 650;
+      color: var(--accent-text);
+      font-variant-numeric: tabular-nums;
+      min-width: 2.8ch;
+      text-align: right;
+    }
+
+    .target-exact {
+      width: 76px !important;
+      min-height: 40px !important;
+      padding: 6px 8px !important;
+      font-size: 16px !important;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      -moz-appearance: textfield;
+    }
+
+    .target-exact::-webkit-outer-spin-button,
+    .target-exact::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .target-summary {
+      margin: 10px 0 0;
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .target-summary.is-unreachable {
+      color: var(--error);
+    }
+
+    /* Subject cards list */
+    .subject-list {
+      list-style: none;
+      margin: 4px 0 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .subject-card {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      transition: transform 150ms ease, border-color 150ms ease, opacity 150ms ease;
+    }
+
+    .subject-card:hover {
+      transform: translateY(-1px);
+      border-color: var(--border-strong);
+    }
+
+    /* Blurred / inactive state for Exploratory 2 */
+    .subject-card.is-blurred {
+      cursor: pointer;
+    }
+
+    .subject-card.is-blurred .card-inner {
+      filter: blur(3px);
+      opacity: 0.45;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .activate-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(11, 13, 16, 0.38);
+      border-radius: 10px;
+      border: 0;
+      width: 100%;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 550;
+      color: var(--text);
+      padding: 16px;
+    }
+
+    .activate-overlay:hover {
+      color: var(--accent-text);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .card-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .card-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text);
+      margin: 0;
+    }
+
+    .card-credits {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin: 2px 0 0;
+    }
+
+    .elective-select {
+      margin-top: 8px;
+      max-width: 100%;
+      padding: 8px 10px !important;
+      font-size: 16px !important;
+    }
+
+    .card-inputs {
+      display: flex;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .mark-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      width: 84px;
+    }
+
+    .mark-field label {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .mark-input {
+      padding: 8px 10px !important;
+      font-variant-numeric: tabular-nums;
+      -moz-appearance: textfield;
+    }
+
+    .mark-input::-webkit-outer-spin-button,
+    .mark-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .mark-input::placeholder {
+      color: #6b727d;
+    }
+
+    .card-controls {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 14px;
+    }
+
+    .inline-select-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .inline-select-group label {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .compact-select {
+      width: auto !important;
+      min-width: 104px;
+      min-height: 40px !important;
+      padding: 6px 10px !important;
+      font-size: 16px !important;
+    }
+
+    .row-note {
+      margin: 12px 0 0;
+      padding: 9px 12px;
+      border-radius: 7px;
+      background: var(--accent-tint);
+      font-size: 0.92rem;
+      color: var(--accent-text);
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .row-note.is-appearing {
+      animation: fadeIn 150ms ease;
+    }
+
+    .row-note.is-error {
+      background: var(--error-tint);
+      color: var(--error);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @media (max-width: 480px) {
+      .page {
+        padding: 14px 14px 64px;
+      }
+
+      .card-top {
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .card-inputs {
+        width: 100%;
+      }
+
+      .mark-field {
+        flex: 1;
+        width: auto;
+      }
+
+      .slider-controls {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+      }
+
+      .target-value-group {
+        justify-content: space-between;
+      }
+
+      .card-controls {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .inline-select-group {
+        justify-content: space-between;
+      }
+
+      .compact-select {
+        min-width: 132px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Screen 1: Start Page -->
+  <main id="screen-start" class="page page-start">
+    <section class="start-card" aria-labelledby="start-heading">
+      <h1 id="start-heading" class="start-title">SGPA Predictor</h1>
+      <p class="start-sub">Find out what you need in ERCT and Endsem.</p>
+
+      <form id="start-form" class="form-stack" novalidate>
+        <div class="field">
+          <label for="student-name">Name</label>
+          <input id="student-name" type="text" autocomplete="name" required />
+        </div>
+
+        <div class="field">
+          <label for="student-sap">SAP ID</label>
+          <input id="student-sap" type="text" inputmode="numeric" required />
+        </div>
+
+        <div class="field">
+          <label for="student-sem">Semester</label>
+          <select id="student-sem" required>
+            <option value="">Choose semester</option>
+            <option value="1">Semester 1</option>
+            <option value="2">Semester 2</option>
+            <option value="3">Semester 3</option>
+            <option value="4">Semester 4</option>
+            <option value="5">Semester 5</option>
+            <option value="6">Semester 6</option>
+            <option value="7">Semester 7</option>
+            <option value="8">Semester 8</option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn-primary">Continue</button>
+      </form>
+
+      <p id="start-message" class="quiet-msg hidden" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <!-- Screen 2: Semester 3 Marks -->
+  <main id="screen-marks" class="page hidden">
+    <header class="top-bar">
+      <h1 id="greeting-heading" class="greeting">Hi, enter your marks so far.</h1>
+      <button type="button" id="back-btn" class="text-link">Back</button>
+    </header>
+
+    <p class="instructions-box">
+      <strong>Instructions:</strong> Please begin by entering your current Internals and Midsem marks (out of 100) for each subject, along with your grades for Leading Conversations and Exploratory subjects. Only after entering your current marks should you adjust the Target SGPA slider or individual subject grades so that the prediction remains accurate.
+    </p>
+
+    <div class="target-sticky">
+      <section class="target-card" aria-labelledby="sgpa-heading">
+        <div class="sgpa-displayed-box">
+          <div class="sgpa-displayed-row">
+            <div class="sgpa-displayed-meta">
+              <h2 id="sgpa-heading" class="sgpa-displayed-label">Your SGPA</h2>
+              <p id="sgpa-displayed-sub" class="sgpa-displayed-sub" aria-live="polite"></p>
+            </div>
+            <span id="sgpa-displayed-value" class="sgpa-displayed-value" aria-live="polite">—</span>
+          </div>
+          <p id="target-summary" class="target-summary hidden" aria-live="polite"></p>
+        </div>
+
+        <div class="target-body">
+          <div class="target-header">
+            <label for="target-slider" class="target-title">Target SGPA</label>
+            <button type="button" id="reset-grades-btn" class="text-link">Reset grades</button>
+          </div>
+
+          <div class="slider-controls">
+            <div class="slider-wrap">
+              <div class="slider-track" aria-hidden="true">
+                <div id="slider-fill" class="slider-fill"></div>
+              </div>
+              <input
+                id="target-slider"
+                class="target-range"
+                type="range"
+                min="5.00"
+                max="10.00"
+                step="0.1"
+                value="8"
+                aria-label="Target SGPA slider"
+              />
+            </div>
+
+            <div class="target-value-group">
+              <span id="target-display" class="target-display">8.0</span>
+              <input
+                id="target-exact"
+                class="target-exact"
+                type="number"
+                inputmode="decimal"
+                min="5"
+                max="10"
+                step="0.01"
+                value="8.0"
+                aria-label="Exact target SGPA"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <ul id="subject-list" class="subject-list"></ul>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* =========================================================================
+       * 1. GRADING & SUBJECT CONFIGURATION
+       * ========================================================================= */
+
+      const EXAM_WEIGHTS = Object.freeze({
+        internals: 35,
+        midsem: 20,
+        erct: 15,
+        endsem: 30,
+        remainingMax: 45,
+      });
+
+      const GRADE_TABLE = Object.freeze([
+        { grade: "O",    points: 10, minTotal: 85 },
+        { grade: "A+",   points: 9,  minTotal: 75 },
+        { grade: "A",    points: 8,  minTotal: 65 },
+        { grade: "B+",   points: 7,  minTotal: 55 },
+        { grade: "B",    points: 6,  minTotal: 45 },
+        { grade: "C+",   points: 5,  minTotal: 40 },
+        { grade: "C",    points: 4,  minTotal: 35 },
+        { grade: "Fail", points: 0,  minTotal: 0  },
+      ]);
+
+      const SELECTABLE_GRADES = Object.freeze(["O", "A+", "A", "B+", "B", "C+", "C"]);
+
+      const ELECTIVE_OPTIONS = Object.freeze([
+        "Application of Machine Learning",
+        "Introduction to Cybersecurity",
+        "Fundamentals of Data Science",
+      ]);
+
+      const SEM3_SUBJECTS = Object.freeze([
+        { id: "pe",   name: "Program Elective", credits: 5, isElective: true, gradeOnly: false },
+        { id: "daa",  name: "DAA", credits: 4, gradeOnly: false },
+        { id: "dcn",  name: "DCN", credits: 4, gradeOnly: false },
+        { id: "os",   name: "OS",  credits: 3, gradeOnly: false },
+        { id: "coa",  name: "COA", credits: 3, gradeOnly: false },
+        { id: "lc",   name: "Leading Conversations", credits: 2, gradeOnly: true },
+        { id: "exp1", name: "Exploratory 1", isExploratory: true, expIndex: 0, gradeOnly: true },
+        { id: "exp2", name: "Exploratory 2", isExploratory: true, expIndex: 1, gradeOnly: true },
+      ]);
+
+      const SESSION_KEY = "sgpa_predictor_session_v4";
+
+      /* =========================================================================
+       * 2. CONVERSION, PAPER SCORES & LEVEL-BASED PREDICTION LOGIC
+       * ========================================================================= */
+
+      /**
+       * Converts a /100 exam mark to its weighted component, always rounding UP.
+       * Subtracting 1e-9 before Math.ceil guards against floating-point noise.
+       */
+      function convertWeightedCeil(rawScore, weight) {
+        const scaled = (rawScore * weight) / 100;
+        return Math.max(0, Math.ceil(scaled - 1e-9));
+      }
+
+      function computeBanked(internals, midsem) {
+        return (
+          convertWeightedCeil(internals, EXAM_WEIGHTS.internals) +
+          convertWeightedCeil(midsem, EXAM_WEIGHTS.midsem)
+        );
+      }
+
+      function gradeByName(name) {
+        return GRADE_TABLE.find((g) => g.grade === name);
+      }
+
+      function gradeByPoints(pts) {
+        return GRADE_TABLE.find((g) => g.points === pts);
+      }
+
+      function marksNeededForGrade(banked, gradeObj) {
+        return Math.max(0, gradeObj.minTotal - banked);
+      }
+
+      /**
+       * Converts converted marks needed in ERCT (/15) or Endsem (/30) into
+       * the actual score needed out of 100 on that paper, rounded UP.
+       */
+      function toPaperScore(convertedNeeded, maxConverted) {
+        if (convertedNeeded <= 0) return 0;
+        const pct = Math.ceil((convertedNeeded / maxConverted) * 100 - 1e-9);
+        return Math.min(100, Math.max(0, pct));
+      }
+
+      /**
+       * Splits remaining needed marks (0..45) roughly 1/3 ERCT (max 15) and
+       * 2/3 Endsem (max 30), then converts each to a paper score out of 100.
+       */
+      function splitAndConvertToPapers(needed) {
+        const total = Math.max(0, Math.min(EXAM_WEIGHTS.remainingMax, Math.round(needed)));
+        let erct = Math.round(total / 3);
+        erct = Math.max(0, Math.min(EXAM_WEIGHTS.erct, erct));
+        let endsem = total - erct;
+        if (endsem > EXAM_WEIGHTS.endsem) {
+          endsem = EXAM_WEIGHTS.endsem;
+          erct = total - endsem;
+        }
+        return {
+          erctConverted: erct,
+          endsemConverted: endsem,
+          erctPaper: toPaperScore(erct, EXAM_WEIGHTS.erct),
+          endsemPaper: toPaperScore(endsem, EXAM_WEIGHTS.endsem),
+        };
+      }
+
+      /**
+       * Predicts target grades per active subject using target SGPA t:
+       * - Pinned subjects (including grade-only subjects with a chosen grade)
+       *   use their selected grade directly.
+       * - Auto subjects start at lo = min(10, floor(t)) (capped at max reachable).
+       * - If Auto subjects need more points to satisfy:
+       *     sum(points * credits) >= ceil(t * totalCredits)
+       *   we upgrade as few Auto subjects (by credits) as needed to hi = min(10, lo + 1)
+       *   (and higher only if needed due to pins or unreachable lo), preferring
+       *   subjects where upgrading costs the fewest extra marks.
+       */
+      function predictGrades(activeSubjects, targetSgpa) {
+        const n = activeSubjects.length;
+        if (n === 0) {
+          return {
+            hasSubjects: false,
+            allPinned: false,
+            targetUnreachable: false,
+            pinUnreachable: false,
+            projectedSgpa: 0,
+            maxAchievableSgpa: 0,
+            resultsById: {},
+          };
+        }
+
+        const totalCredits = activeSubjects.reduce((sum, s) => sum + s.credits, 0);
+        const requiredWeighted = Math.max(0, Math.ceil(targetSgpa * totalCredits - 1e-9));
+
+        const lo = Math.min(10, Math.floor(targetSgpa + 1e-9));
+
+        // Highest grade reachable (grade-only or no-marks-yet pinned subjects can take any grade up to O)
+        const maxReachableFor = activeSubjects.map((subj) => {
+          if (subj.gradeOnly || subj.hasMarks === false) return gradeByPoints(10);
+          for (const g of GRADE_TABLE) {
+            if (g.points >= 4 && marksNeededForGrade(subj.banked, g) <= EXAM_WEIGHTS.remainingMax) {
+              return g;
+            }
+          }
+          return gradeByPoints(4);
+        });
+
+        const pinnedList = [];
+        const autoList = [];
+
+        activeSubjects.forEach((subj, idx) => {
+          const maxG = maxReachableFor[idx];
+          if (subj.pinnedGrade && subj.pinnedGrade !== "Auto") {
+            const pinG = gradeByName(subj.pinnedGrade);
+            const skipMarksCheck = Boolean(subj.gradeOnly || subj.hasMarks === false);
+            const need = skipMarksCheck ? 0 : marksNeededForGrade(subj.banked, pinG);
+            const reachable = skipMarksCheck || need <= EXAM_WEIGHTS.remainingMax;
+            pinnedList.push({
+              subj,
+              idx,
+              grade: pinG,
+              need,
+              reachable,
+              maxGrade: maxG,
+            });
+          } else {
+            autoList.push({ subj, idx, maxGrade: maxG });
+          }
+        });
+
+        const pinUnreachable = pinnedList.some((p) => !p.reachable);
+
+        const pinnedCredits = pinnedList.reduce((sum, p) => sum + p.subj.credits, 0);
+        const pinnedWeightedChosen = pinnedList.reduce(
+          (sum, p) => sum + p.grade.points * p.subj.credits,
+          0
+        );
+        const chosenOnlySgpa = pinnedCredits > 0 ? pinnedWeightedChosen / pinnedCredits : null;
+        const pinnedWeightedEffective = pinnedList.reduce(
+          (sum, p) => sum + (p.reachable ? p.grade.points : p.maxGrade.points) * p.subj.credits,
+          0
+        );
+
+        const maxAutoWeighted = autoList.reduce(
+          (sum, a) => sum + a.maxGrade.points * a.subj.credits,
+          0
+        );
+        const maxAchievableSgpa = (pinnedWeightedEffective + maxAutoWeighted) / totalCredits;
+
+        const resultsById = {};
+        pinnedList.forEach((p) => {
+          const skipMarks = Boolean(p.subj.gradeOnly || p.subj.hasMarks === false);
+          resultsById[p.subj.id] = {
+            grade: p.grade,
+            isPinned: true,
+            gradeOnly: Boolean(p.subj.gradeOnly),
+            hasMarks: p.subj.hasMarks !== false,
+            notReachable: !p.reachable,
+            need: p.need,
+            papers: skipMarks || !p.reachable ? null : splitAndConvertToPapers(p.need),
+          };
+        });
+
+        if (autoList.length === 0) {
+          return {
+            hasSubjects: true,
+            allPinned: true,
+            targetUnreachable: false,
+            pinUnreachable,
+            totalCredits,
+            subjectCount: n,
+            chosenOnlySgpa,
+            projectedSgpa: pinnedWeightedChosen / totalCredits,
+            maxAchievableSgpa,
+            resultsById,
+          };
+        }
+
+        const autoBasePts = autoList.map((a) => Math.min(lo, a.maxGrade.points));
+        const baseAutoWeighted = autoList.reduce(
+          (sum, a, k) => sum + autoBasePts[k] * a.subj.credits,
+          0
+        );
+
+        const autoNeededWeighted = requiredWeighted - pinnedWeightedChosen;
+        const deficit = autoNeededWeighted - baseAutoWeighted;
+
+        const targetUnreachable = pinnedWeightedChosen + maxAutoWeighted < requiredWeighted;
+        let chosenAutoPts;
+
+        if (deficit <= 0) {
+          chosenAutoPts = autoBasePts;
+        } else if (targetUnreachable) {
+          chosenAutoPts = autoList.map((a) => a.maxGrade.points);
+        } else {
+          const maxAddWeighted = maxAutoWeighted - baseAutoWeighted;
+          const m = autoList.length;
+
+          let dpDevSq = new Float64Array(maxAddWeighted + 1).fill(Infinity);
+          let dpExtraMarks = new Float64Array(maxAddWeighted + 1).fill(Infinity);
+          dpDevSq[0] = 0;
+          dpExtraMarks[0] = 0;
+
+          const pickPts = Array.from({ length: m }, () => new Int16Array(maxAddWeighted + 1).fill(-1));
+
+          for (let k = 0; k < m; k++) {
+            const subj = autoList[k].subj;
+            const basePt = autoBasePts[k];
+            const maxPt = autoList[k].maxGrade.points;
+            const baseNeed = subj.gradeOnly
+              ? 0
+              : marksNeededForGrade(subj.banked, gradeByPoints(basePt));
+
+            const nextDevSq = new Float64Array(maxAddWeighted + 1).fill(Infinity);
+            const nextExtra = new Float64Array(maxAddWeighted + 1).fill(Infinity);
+
+            for (let addW = 0; addW <= maxAddWeighted; addW++) {
+              if (dpDevSq[addW] === Infinity) continue;
+
+              for (let pt = basePt; pt <= maxPt; pt++) {
+                const nw = addW + (pt - basePt) * subj.credits;
+                if (nw > maxAddWeighted) continue;
+
+                const dev = Math.max(0, pt - lo);
+                const candDevSq = dpDevSq[addW] + dev * dev * subj.credits;
+                const candNeed = subj.gradeOnly
+                  ? 0
+                  : marksNeededForGrade(subj.banked, gradeByPoints(pt));
+                const candExtra = dpExtraMarks[addW] + (candNeed - baseNeed);
+
+                if (
+                  candDevSq < nextDevSq[nw] ||
+                  (candDevSq === nextDevSq[nw] && candExtra < nextExtra[nw])
+                ) {
+                  nextDevSq[nw] = candDevSq;
+                  nextExtra[nw] = candExtra;
+                  pickPts[k][nw] = pt;
+                }
+              }
+            }
+
+            dpDevSq = nextDevSq;
+            dpExtraMarks = nextExtra;
+          }
+
+          let bestAddW = deficit;
+          while (bestAddW <= maxAddWeighted && dpDevSq[bestAddW] === Infinity) {
+            bestAddW++;
+          }
+
+          chosenAutoPts = new Array(m);
+          let cursor = bestAddW;
+          for (let k = m - 1; k >= 0; k--) {
+            const pt = pickPts[k][cursor];
+            chosenAutoPts[k] = pt;
+            cursor -= (pt - autoBasePts[k]) * autoList[k].subj.credits;
+          }
+        }
+
+        let autoWeightedSum = 0;
+        const aimedGradeObj = gradeByPoints(lo);
+
+        autoList.forEach((a, k) => {
+          const pt = chosenAutoPts[k];
+          const g = gradeByPoints(pt);
+          const need = a.subj.gradeOnly ? 0 : marksNeededForGrade(a.subj.banked, g);
+          autoWeightedSum += pt * a.subj.credits;
+
+          const loUnreachable =
+            !a.subj.gradeOnly &&
+            marksNeededForGrade(a.subj.banked, aimedGradeObj) > EXAM_WEIGHTS.remainingMax;
+
+          resultsById[a.subj.id] = {
+            grade: g,
+            isPinned: false,
+            gradeOnly: Boolean(a.subj.gradeOnly),
+            hasMarks: a.subj.hasMarks !== false,
+            notReachable: loUnreachable,
+            aimedGradeLabel: aimedGradeObj.grade,
+            need,
+            papers: a.subj.gradeOnly ? null : splitAndConvertToPapers(need),
+          };
+        });
+
+        return {
+          hasSubjects: true,
+          allPinned: false,
+          targetUnreachable,
+          pinUnreachable,
+          totalCredits,
+          subjectCount: n,
+          chosenOnlySgpa,
+          projectedSgpa: (pinnedWeightedChosen + autoWeightedSum) / totalCredits,
+          maxAchievableSgpa,
+          resultsById,
+        };
+      }
+
+      /* =========================================================================
+       * 3. SESSION STATE (Memory + sessionStorage only)
+       * ========================================================================= */
+
+      function defaultPins() {
+        return {
+          lc: "A",
+          exp1: "A",
+          exp2: "A",
+        };
+      }
+
+      function defaultState() {
+        return {
+          screen: "start",
+          name: "",
+          sapId: "",
+          semester: "",
+          peName: ELECTIVE_OPTIONS[0],
+          hasSecondExploratory: false,
+          expCredits: [3, 3],
+          targetSgpa: 8.0,
+          marks: {},
+          pins: defaultPins(),
+        };
+      }
+
+      function loadSessionState() {
+        try {
+          const raw = sessionStorage.getItem(SESSION_KEY);
+          if (!raw) return defaultState();
+          const parsed = JSON.parse(raw);
+          const base = defaultState();
+          if (typeof parsed.name === "string") base.name = parsed.name;
+          if (typeof parsed.sapId === "string") base.sapId = parsed.sapId;
+          if (typeof parsed.semester === "string") base.semester = parsed.semester;
+          if (
+            parsed.screen === "marks" &&
+            parsed.semester === "3" &&
+            parsed.name.trim() &&
+            parsed.sapId.trim()
+          ) {
+            base.screen = "marks";
+          }
+          if (ELECTIVE_OPTIONS.includes(parsed.peName)) base.peName = parsed.peName;
+          if (typeof parsed.hasSecondExploratory === "boolean") {
+            base.hasSecondExploratory = parsed.hasSecondExploratory;
+          }
+          if (Array.isArray(parsed.expCredits) && parsed.expCredits.length === 2) {
+            base.expCredits = parsed.expCredits.map((c) => ([2, 3, 4].includes(c) ? c : 3));
+          }
+          if (typeof parsed.targetSgpa === "number" && parsed.targetSgpa >= 5 && parsed.targetSgpa <= 10) {
+            base.targetSgpa = parsed.targetSgpa;
+          }
+          if (parsed.marks && typeof parsed.marks === "object") base.marks = parsed.marks;
+          if (parsed.pins && typeof parsed.pins === "object") {
+            base.pins = { ...defaultPins(), ...parsed.pins };
+          }
+          return base;
+        } catch {
+          return defaultState();
+        }
+      }
+
+      function saveSessionState() {
+        try {
+          sessionStorage.setItem(SESSION_KEY, JSON.stringify(state));
+        } catch {
+          // Ignore storage unavailability
+        }
+      }
+
+      let state = loadSessionState();
+
+      function getMarkPair(subjId) {
+        if (!state.marks[subjId]) {
+          state.marks[subjId] = { internals: "", midsem: "" };
+        }
+        return state.marks[subjId];
+      }
+
+      function parseMarkInput(raw, badInput) {
+        if (badInput) return { state: "invalid", value: 0 };
+        const trimmed = String(raw ?? "").trim();
+        if (trimmed === "") return { state: "empty", value: 0 };
+        const num = Number(trimmed);
+        if (!Number.isFinite(num) || num < 0 || num > 100) {
+          return { state: "invalid", value: 0 };
+        }
+        return { state: "valid", value: num };
+      }
+
+      function formatTargetValue(val) {
+        const roundedOne = Math.round(val * 10) / 10;
+        return Math.abs(val - roundedOne) < 1e-6 ? val.toFixed(1) : val.toFixed(2);
+      }
+
+      /* =========================================================================
+       * 4. DOM REFERENCES & RENDERING
+       * ========================================================================= */
+
+      const screenStart = document.getElementById("screen-start");
+      const screenMarks = document.getElementById("screen-marks");
+      const startForm = document.getElementById("start-form");
+      const nameInput = document.getElementById("student-name");
+      const sapInput = document.getElementById("student-sap");
+      const semSelect = document.getElementById("student-sem");
+      const startMsg = document.getElementById("start-message");
+      const greetingHeading = document.getElementById("greeting-heading");
+      const backBtn = document.getElementById("back-btn");
+
+      const sgpaDisplayedValue = document.getElementById("sgpa-displayed-value");
+      const sgpaDisplayedSub = document.getElementById("sgpa-displayed-sub");
+      const targetSlider = document.getElementById("target-slider");
+      const sliderFill = document.getElementById("slider-fill");
+      const targetDisplay = document.getElementById("target-display");
+      const targetExact = document.getElementById("target-exact");
+      const targetSummaryEl = document.getElementById("target-summary");
+      const resetGradesBtn = document.getElementById("reset-grades-btn");
+
+      const subjectListEl = document.getElementById("subject-list");
+
+      const visibleNoteSet = new Set();
+
+      function syncSliderVisuals() {
+        const pct = ((state.targetSgpa - 5) / 5) * 100;
+        sliderFill.style.width = `${Math.max(0, Math.min(100, pct))}%`;
+        targetDisplay.textContent = formatTargetValue(state.targetSgpa);
+        targetSlider.value = String(state.targetSgpa);
+      }
+
+      function showScreen(screenName) {
+        state.screen = screenName;
+        saveSessionState();
+
+        if (screenName === "marks") {
+          screenStart.classList.add("hidden");
+          screenMarks.classList.remove("hidden");
+          greetingHeading.textContent = `Hi ${state.name.trim()}, enter your marks so far.`;
+          targetExact.value = formatTargetValue(state.targetSgpa);
+          syncSliderVisuals();
+          renderSubjectCards();
+          updatePredictions();
+        } else {
+          screenMarks.classList.add("hidden");
+          screenStart.classList.remove("hidden");
+        }
+      }
+
+      function renderSubjectCards() {
+        visibleNoteSet.clear();
+
+        subjectListEl.innerHTML = SEM3_SUBJECTS.map((subj) => {
+          const isExp2Inactive = subj.isExploratory && subj.expIndex === 1 && !state.hasSecondExploratory;
+          const credits = subj.isExploratory ? state.expCredits[subj.expIndex] : subj.credits;
+          const currentPin = state.pins[subj.id] || (subj.gradeOnly ? "A" : "Auto");
+
+          const removeExpLink =
+            subj.isExploratory && subj.expIndex === 1 && state.hasSecondExploratory
+              ? `<button type="button" class="text-link" id="remove-exp-btn">Remove</button>`
+              : "";
+
+          const electiveSelect = subj.isElective
+            ? `
+              <select id="pe-select" class="elective-select" aria-label="Program Elective subject">
+                ${ELECTIVE_OPTIONS.map(
+                  (opt) => `<option value="${opt}" ${state.peName === opt ? "selected" : ""}>${opt}</option>`
+                ).join("")}
+              </select>
+            `
+            : "";
+
+          const marksInputsMarkup = subj.gradeOnly
+            ? ""
+            : (() => {
+                const pair = getMarkPair(subj.id);
+                return `
+                  <div class="card-inputs">
+                    <div class="mark-field">
+                      <label for="${subj.id}-internals">Internals</label>
+                      <input
+                        id="${subj.id}-internals"
+                        class="mark-input"
+                        type="number"
+                        inputmode="numeric"
+                        enterkeyhint="next"
+                        min="0"
+                        max="100"
+                        step="any"
+                        placeholder="/100"
+                        value="${escapeAttr(pair.internals)}"
+                        data-subj="${subj.id}"
+                        data-field="internals"
+                      />
+                    </div>
+                    <div class="mark-field">
+                      <label for="${subj.id}-midsem">Midsem</label>
+                      <input
+                        id="${subj.id}-midsem"
+                        class="mark-input"
+                        type="number"
+                        inputmode="numeric"
+                        enterkeyhint="${subj.id === "coa" ? "done" : "next"}"
+                        min="0"
+                        max="100"
+                        step="any"
+                        placeholder="/100"
+                        value="${escapeAttr(pair.midsem)}"
+                        data-subj="${subj.id}"
+                        data-field="midsem"
+                      />
+                    </div>
+                  </div>
+                `;
+              })();
+
+          const expCreditsDropdown = subj.isExploratory
+            ? `
+              <div class="inline-select-group">
+                <label for="${subj.id}-credits">Credits</label>
+                <select
+                  id="${subj.id}-credits"
+                  class="compact-select"
+                  data-exp-credits="${subj.expIndex}"
+                  ${isExp2Inactive ? 'tabindex="-1"' : ""}
+                >
+                  ${[2, 3, 4]
+                    .map(
+                      (c) => `<option value="${c}" ${credits === c ? "selected" : ""}>${c} credits</option>`
+                    )
+                    .join("")}
+                </select>
+              </div>
+            `
+            : "";
+
+          const gradeDropdownLabel = subj.gradeOnly ? "Grade" : "Target grade";
+
+          const activateBtn = isExp2Inactive
+            ? `<button type="button" class="activate-overlay" id="activate-exp2-btn">Tap to add Exploratory 2</button>`
+            : "";
+
+          return `
+            <li class="subject-card ${isExp2Inactive ? "is-blurred" : ""}" data-card-id="${subj.id}">
+              <div class="card-inner">
+                <div class="card-top">
+                  <div class="card-info">
+                    <div class="card-title-row">
+                      <p class="card-title">${subj.name}</p>
+                      ${removeExpLink}
+                    </div>
+                    ${subj.isExploratory ? "" : `<p class="card-credits">${credits} credits</p>`}
+                    ${electiveSelect}
+                  </div>
+                  ${marksInputsMarkup}
+                </div>
+
+                <div class="card-controls">
+                  ${expCreditsDropdown}
+                  <div class="inline-select-group">
+                    <label for="${subj.id}-pin">${gradeDropdownLabel}</label>
+                    <select
+                      id="${subj.id}-pin"
+                      class="compact-select"
+                      data-pin-subj="${subj.id}"
+                      ${isExp2Inactive ? 'tabindex="-1"' : ""}
+                    >
+                      <option value="Auto" ${currentPin === "Auto" ? "selected" : ""}>Auto</option>
+                      ${SELECTABLE_GRADES.map((g) => {
+                        const pts = gradeByName(g).points;
+                        return `<option value="${g}" ${currentPin === g ? "selected" : ""}>${g} (${pts})</option>`;
+                      }).join("")}
+                    </select>
+                  </div>
+                </div>
+
+                <p class="row-note hidden" data-note-for="${subj.id}" aria-live="polite"></p>
+              </div>
+              ${activateBtn}
+            </li>
+          `;
+        }).join("");
+
+        wireCardEvents();
+      }
+
+      function escapeAttr(val) {
+        return String(val ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/"/g, "&quot;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+      }
+
+      function wireCardEvents() {
+        const peSelect = document.getElementById("pe-select");
+        peSelect?.addEventListener("change", (e) => {
+          state.peName = e.target.value;
+          saveSessionState();
+        });
+
+        const activateExp2Btn = document.getElementById("activate-exp2-btn");
+        activateExp2Btn?.addEventListener("click", () => {
+          state.hasSecondExploratory = true;
+          saveSessionState();
+          renderSubjectCards();
+          updatePredictions();
+          document.getElementById("exp2-credits")?.focus();
+        });
+
+        const removeExpBtn = document.getElementById("remove-exp-btn");
+        removeExpBtn?.addEventListener("click", () => {
+          state.hasSecondExploratory = false;
+          saveSessionState();
+          renderSubjectCards();
+          updatePredictions();
+        });
+
+        subjectListEl.querySelectorAll("[data-exp-credits]").forEach((sel) => {
+          sel.addEventListener("change", (e) => {
+            const idx = Number(sel.getAttribute("data-exp-credits"));
+            state.expCredits[idx] = Number(e.target.value);
+            saveSessionState();
+            updatePredictions();
+          });
+        });
+
+        subjectListEl.querySelectorAll("[data-pin-subj]").forEach((sel) => {
+          sel.addEventListener("change", (e) => {
+            const subjId = sel.getAttribute("data-pin-subj");
+            state.pins[subjId] = e.target.value;
+            saveSessionState();
+            updatePredictions();
+          });
+        });
+
+        const markInputs = Array.from(subjectListEl.querySelectorAll(".mark-input"));
+        markInputs.forEach((input, idx) => {
+          input.addEventListener("input", (e) => {
+            const subjId = e.target.getAttribute("data-subj");
+            const field = e.target.getAttribute("data-field");
+            const pair = getMarkPair(subjId);
+            pair[field] = e.target.value;
+            saveSessionState();
+            updatePredictions();
+          });
+
+          input.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              const next = markInputs[idx + 1];
+              if (next) {
+                next.focus();
+                next.select?.();
+              } else {
+                input.blur();
+              }
+            }
+          });
+        });
+      }
+
+      function formatPaperLine(gradeLabel, papers, extraNote) {
+        const { erctPaper, endsemPaper } = papers;
+        let advice;
+        if (erctPaper === 0 && endsemPaper === 0) {
+          advice = "any pass in ERCT and any pass in Endsem";
+        } else if (erctPaper === 0) {
+          advice = `any pass in ERCT and about ${endsemPaper} in Endsem`;
+        } else if (endsemPaper === 0) {
+          advice = `about ${erctPaper} in ERCT and any pass in Endsem`;
+        } else {
+          advice = `about ${erctPaper} in ERCT and ${endsemPaper} in Endsem`;
+        }
+
+        const prefix = extraNote
+          ? `Aiming for ${gradeLabel} (${extraNote})`
+          : `Aiming for ${gradeLabel}`;
+        return `${prefix} — aim for ${advice}.`;
+      }
+
+      function updatePredictions() {
+        const visibleSubjects = SEM3_SUBJECTS.filter(
+          (subj) => !(subj.isExploratory && subj.expIndex === 1 && !state.hasSecondExploratory)
+        );
+
+        const activeSubjects = [];
+
+        visibleSubjects.forEach((subj) => {
+          const noteEl = subjectListEl.querySelector(`[data-note-for="${subj.id}"]`);
+          if (!noteEl) return;
+
+          const credits = subj.isExploratory ? state.expCredits[subj.expIndex] : subj.credits;
+          const pin = state.pins[subj.id] || (subj.gradeOnly ? "A" : "Auto");
+
+          if (subj.gradeOnly) {
+            activeSubjects.push({
+              id: subj.id,
+              credits,
+              banked: 0,
+              gradeOnly: true,
+              pinnedGrade: pin,
+            });
+            return;
+          }
+
+          const intEl = document.getElementById(`${subj.id}-internals`);
+          const midEl = document.getElementById(`${subj.id}-midsem`);
+          if (!intEl || !midEl) return;
+
+          const pair = getMarkPair(subj.id);
+          const intParsed = parseMarkInput(pair.internals, Boolean(intEl.validity?.badInput));
+          const midParsed = parseMarkInput(pair.midsem, Boolean(midEl.validity?.badInput));
+
+          if (intParsed.state === "invalid" || midParsed.state === "invalid") {
+            noteEl.textContent = "Please enter marks between 0 and 100.";
+            noteEl.className = visibleNoteSet.has(subj.id)
+              ? "row-note is-error"
+              : "row-note is-error is-appearing";
+            visibleNoteSet.add(subj.id);
+            return;
+          }
+
+          if (intParsed.state === "valid" && midParsed.state === "valid") {
+            activeSubjects.push({
+              id: subj.id,
+              credits,
+              banked: computeBanked(intParsed.value, midParsed.value),
+              gradeOnly: false,
+              hasMarks: true,
+              pinnedGrade: pin,
+            });
+          } else if (pin !== "Auto") {
+            activeSubjects.push({
+              id: subj.id,
+              credits,
+              banked: 0,
+              gradeOnly: false,
+              hasMarks: false,
+              pinnedGrade: pin,
+            });
+          } else {
+            noteEl.textContent = "";
+            noteEl.className = "row-note hidden";
+            visibleNoteSet.delete(subj.id);
+          }
+        });
+
+        const solution = predictGrades(activeSubjects, state.targetSgpa);
+
+        activeSubjects.forEach((subj) => {
+          const noteEl = subjectListEl.querySelector(`[data-note-for="${subj.id}"]`);
+          const res = solution.resultsById[subj.id];
+          if (!noteEl || !res) return;
+
+          if (subj.gradeOnly) {
+            if (!res.isPinned) {
+              const animClass = visibleNoteSet.has(subj.id) ? "" : " is-appearing";
+              visibleNoteSet.add(subj.id);
+              noteEl.className = `row-note${animClass}`;
+              noteEl.textContent = `Aiming for ${res.grade.grade} (${res.grade.points} pts).`;
+            } else {
+              noteEl.textContent = "";
+              noteEl.className = "row-note hidden";
+              visibleNoteSet.delete(subj.id);
+            }
+            return;
+          }
+
+          if (!res.hasMarks) {
+            const animClass = visibleNoteSet.has(subj.id) ? "" : " is-appearing";
+            visibleNoteSet.add(subj.id);
+            noteEl.className = `row-note${animClass}`;
+            noteEl.textContent =
+              `Using ${res.grade.grade} (${res.grade.points} pts) — enter Internals & Midsem for ERCT & Endsem marks.`;
+            return;
+          }
+
+          const animClass = visibleNoteSet.has(subj.id) ? "" : " is-appearing";
+          visibleNoteSet.add(subj.id);
+
+          if (res.isPinned && res.notReachable) {
+            noteEl.className = `row-note is-error${animClass}`;
+            noteEl.textContent = `Aiming for ${res.grade.grade} — Not reachable.`;
+          } else if (!res.isPinned && res.notReachable) {
+            noteEl.className = `row-note${animClass}`;
+            noteEl.textContent = formatPaperLine(
+              res.grade.grade,
+              res.papers,
+              `${res.aimedGradeLabel}: Not reachable`
+            );
+          } else {
+            noteEl.className = `row-note${animClass}`;
+            noteEl.textContent = formatPaperLine(res.grade.grade, res.papers, "");
+          }
+        });
+
+        if (!solution.hasSubjects) {
+          sgpaDisplayedValue.textContent = "—";
+          sgpaDisplayedSub.textContent = "Enter marks or pick grades below.";
+          targetSummaryEl.className = "target-summary hidden";
+          targetSummaryEl.textContent = "";
+        } else {
+          sgpaDisplayedValue.textContent = solution.projectedSgpa.toFixed(2);
+          const countLabel = `${solution.subjectCount} subject${solution.subjectCount === 1 ? "" : "s"} · ${solution.totalCredits} credits`;
+
+          if (!solution.allPinned && solution.chosenOnlySgpa !== null) {
+            sgpaDisplayedSub.textContent =
+              `${countLabel} · Chosen grades only: ${solution.chosenOnlySgpa.toFixed(2)}`;
+          } else {
+            sgpaDisplayedSub.textContent = `From these grades (${countLabel})`;
+          }
+
+          if (solution.pinUnreachable) {
+            targetSummaryEl.className = "target-summary is-unreachable";
+            targetSummaryEl.textContent =
+              `One or more pinned grades can't be reached. Highest reachable: ${solution.maxAchievableSgpa.toFixed(2)}.`;
+          } else if (solution.targetUnreachable) {
+            targetSummaryEl.className = "target-summary is-unreachable";
+            targetSummaryEl.textContent =
+              `Target ${formatTargetValue(state.targetSgpa)} can't be reached with your marks so far. Highest reachable: ${solution.maxAchievableSgpa.toFixed(2)}.`;
+          } else {
+            targetSummaryEl.className = "target-summary hidden";
+            targetSummaryEl.textContent = "";
+          }
+        }
+      }
+
+      /* =========================================================================
+       * 5. SUPABASE DAILY VISIT TRACKING
+       * ========================================================================= */
+
+      const SUPABASE_URL = "https://fhcenrdeeofvkdcfmdnx.supabase.co";
+      const SUPABASE_ANON_KEY = "sb_publishable_3EjKmRgKU21TabKRBVzqXA_YD_wZTSP";
+
+      function getDailyVisitorId() {
+        try {
+          let id = localStorage.getItem("sgpa_visitor_id");
+          if (!id) {
+            id =
+              typeof crypto !== "undefined" && crypto.randomUUID
+                ? crypto.randomUUID()
+                : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+            localStorage.setItem("sgpa_visitor_id", id);
+          }
+          return id;
+        } catch {
+          return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+        }
+      }
+
+      async function trackDailyVisit(semester) {
+        if (
+          !SUPABASE_URL.startsWith("https://") ||
+          SUPABASE_URL.includes("YOUR_PROJECT_REF") ||
+          !SUPABASE_ANON_KEY ||
+          SUPABASE_ANON_KEY.includes("YOUR_ANON_KEY")
+        ) {
+          return;
+        }
+
+        const today = new Date().toISOString().slice(0, 10);
+        try {
+          if (localStorage.getItem("sgpa_last_tracked") === today) return;
+        } catch {
+          // Ignore storage restrictions
+        }
+
+        try {
+          const headers = {
+            apikey: SUPABASE_ANON_KEY,
+            "Content-Type": "application/json",
+            Prefer: "return=minimal",
+          };
+          if (!SUPABASE_ANON_KEY.startsWith("sb_publishable_")) {
+            headers.Authorization = `Bearer ${SUPABASE_ANON_KEY}`;
+          }
+
+          const res = await fetch(`${SUPABASE_URL}/rest/v1/app_visits`, {
+            method: "POST",
+            headers,
+            body: JSON.stringify({
+              session_id: getDailyVisitorId(),
+              semester,
+            }),
+          });
+          if (res.ok || res.status === 409) {
+            try {
+              localStorage.setItem("sgpa_last_tracked", today);
+            } catch {
+              // Ignore storage restrictions
+            }
+          }
+        } catch {
+          // Fail silently so network/adblockers never interrupt the student
+        }
+      }
+
+      /* =========================================================================
+       * 6. START SCREEN, SLIDER & RESET EVENTS
+       * ========================================================================= */
+
+      startForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = nameInput.value.trim();
+        const sapId = sapInput.value.trim();
+        const semester = semSelect.value;
+
+        state.name = name;
+        state.sapId = sapId;
+        state.semester = semester;
+        saveSessionState();
+
+        if (!name) {
+          startMsg.textContent = "Please enter your name.";
+          startMsg.className = "quiet-msg is-error";
+          nameInput.focus();
+          return;
+        }
+
+        if (!sapId) {
+          startMsg.textContent = "Please enter your SAP ID.";
+          startMsg.className = "quiet-msg is-error";
+          sapInput.focus();
+          return;
+        }
+
+        if (!semester) {
+          startMsg.textContent = "Please choose your semester.";
+          startMsg.className = "quiet-msg is-error";
+          semSelect.focus();
+          return;
+        }
+
+        trackDailyVisit(semester);
+
+        if (semester !== "3") {
+          startMsg.textContent = "This semester is coming soon.";
+          startMsg.className = "quiet-msg";
+          return;
+        }
+
+        startMsg.textContent = "";
+        startMsg.className = "quiet-msg hidden";
+        showScreen("marks");
+      });
+
+      backBtn.addEventListener("click", () => {
+        showScreen("start");
+        nameInput.focus();
+      });
+
+      targetSlider.addEventListener("input", (e) => {
+        state.targetSgpa = Number(e.target.value);
+        targetExact.value = formatTargetValue(state.targetSgpa);
+        saveSessionState();
+        syncSliderVisuals();
+        updatePredictions();
+      });
+
+      targetExact.addEventListener("input", (e) => {
+        const raw = e.target.value.trim();
+        if (raw === "") return;
+        const val = Number(raw);
+        if (!Number.isFinite(val)) return;
+        const clamped = Math.max(5, Math.min(10, val));
+        state.targetSgpa = clamped;
+        saveSessionState();
+        syncSliderVisuals();
+        updatePredictions();
+      });
+
+      targetExact.addEventListener("blur", () => {
+        targetExact.value = formatTargetValue(state.targetSgpa);
+      });
+
+      resetGradesBtn.addEventListener("click", () => {
+        state.pins = defaultPins();
+        saveSessionState();
+        subjectListEl.querySelectorAll("[data-pin-subj]").forEach((sel) => {
+          const subjId = sel.getAttribute("data-pin-subj");
+          sel.value = state.pins[subjId] || "Auto";
+        });
+        updatePredictions();
+      });
+
+      // Boot from session state
+      nameInput.value = state.name;
+      sapInput.value = state.sapId;
+      semSelect.value = state.semester;
+      showScreen(state.screen);
+    })();
+  </script>
+</body>
+</html>
